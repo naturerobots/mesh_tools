@@ -1,5 +1,6 @@
-[![Jazzy CI](https://github.com/naturerobots/mesh_tools/actions/workflows/jazzy.yaml/badge.svg)](https://github.com/naturerobots/mesh_tools/actions/workflows/jazzy.yaml)
 [![Humble CI](https://github.com/naturerobots/mesh_tools/actions/workflows/humble.yaml/badge.svg)](https://github.com/naturerobots/mesh_tools/actions/workflows/humble.yaml)
+[![Jazzy CI](https://github.com/naturerobots/mesh_tools/actions/workflows/jazzy.yaml/badge.svg)](https://github.com/naturerobots/mesh_tools/actions/workflows/jazzy.yaml)
+[![Lyrical CI](https://github.com/naturerobots/mesh_tools/actions/workflows/lyrical.yaml/badge.svg)](https://github.com/naturerobots/mesh_tools/actions/workflows/lyrical.yaml)
 
 This is the active ROS2 branch of this repository.
 If your are looking for the old ROS1 version, checkout the [noetic branch](https://github.com/naturerobots/mesh_tools/tree/noetic).
