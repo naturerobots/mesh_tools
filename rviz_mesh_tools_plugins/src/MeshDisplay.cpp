@@ -471,7 +471,7 @@ void MeshDisplay::updateMeshGeometrySubscription()
   {
     auto node = context_->getRosNodeAbstraction().lock()->get_raw_node();
 
-    m_meshSubscriber.subscribe(node, m_meshTopic->getTopicStd(), m_meshQos.get_rmw_qos_profile());
+    message_filters_compat::subscribe(m_meshSubscriber, node, m_meshTopic->getTopicStd(), m_meshQos);
 
     m_tfMeshFilter = std::make_shared<tf2_ros::RVizMessageFilter<mesh_msgs::msg::MeshGeometryStamped> >(m_meshSubscriber,
         *context_->getFrameManager()->getTransformer(), fixed_frame_.toStdString(), 2,
@@ -822,7 +822,7 @@ void MeshDisplay::updateVertexColorsSubscription()
     if (!m_vertexColorsTopic->getTopicStd().empty()) 
     {
       auto node = context_->getRosNodeAbstraction().lock()->get_raw_node();
-      m_vertexColorsSubscriber.subscribe(node, m_vertexColorsTopic->getTopicStd(), m_vertexColorsQos.get_rmw_qos_profile());
+      message_filters_compat::subscribe(m_vertexColorsSubscriber, node, m_vertexColorsTopic->getTopicStd(), m_vertexColorsQos);
 
       m_colorsMsgCache = std::make_shared<message_filters::Cache<mesh_msgs::msg::MeshVertexColorsStamped>>(m_vertexColorsSubscriber, 1);
       m_colorsMsgCache->registerCallback(std::bind(&MeshDisplay::vertexColorsCallback, this, _1));
@@ -839,7 +839,7 @@ void MeshDisplay::updateVertexCostsSubscription()
     if (!m_vertexCostsTopic->getTopicStd().empty()) 
     {
       auto node = context_->getRosNodeAbstraction().lock()->get_raw_node();
-      m_vertexCostsSubscriber.subscribe(node, m_vertexCostsTopic->getTopicStd(), m_vertexCostsQos.get_rmw_qos_profile());
+      message_filters_compat::subscribe(m_vertexCostsSubscriber, node, m_vertexCostsTopic->getTopicStd(), m_vertexCostsQos);
 
       // TODO: What is a good cache size? Could it be configurable by the user? Also it is not possible to clear the message cache after we processed the messages?
       m_costsMsgCache = std::make_shared<message_filters::Cache<mesh_msgs::msg::MeshVertexCostsStamped>>(m_vertexCostsSubscriber, 10);
@@ -879,7 +879,7 @@ void MeshDisplay::updateVertexCostsUpdateSubscription()
 
   // Update the subscription
   rclcpp::Node::SharedPtr node = node_abstraction->get_raw_node();
-  m_vertexCostUpdateSubscriber.subscribe(node, m_vertexCostUpdateTopic->getTopicStd(), m_vertexCostUpdateQos.get_rmw_qos_profile());
+  message_filters_compat::subscribe(m_vertexCostUpdateSubscriber, node, m_vertexCostUpdateTopic->getTopicStd(), m_vertexCostUpdateQos);
   // Update the cache
   m_costsUpdateMsgCache = std::make_shared<message_filters::Cache<mesh_msgs::msg::MeshVertexCostsSparseStamped>>(m_vertexCostUpdateSubscriber, 10);
   m_costsUpdateMsgCache->registerCallback(std::bind(&MeshDisplay::vertexCostsUpdateCallback, this, _1));

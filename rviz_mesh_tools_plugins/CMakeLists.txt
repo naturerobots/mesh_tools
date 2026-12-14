@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.16)
 project(rviz_mesh_tools_plugins)
 
 # Default to C++17
@@ -19,39 +19,47 @@ endif()
 add_definitions(-D_BUILD_DIR_PATH="${CMAKE_CURRENT_BINARY_DIR}")
 add_definitions(-D_SRC_DIR_PATH="${CMAKE_CURRENT_SOURCE_DIR}")
 
+set(DEPENDENCIES
+  ament_index_cpp
+  geometry_msgs
+  sensor_msgs
+  rclcpp
+  rmw
+  rviz_common
+  rviz_rendering
+  # rviz_rendering/mesh_loader.hpp includes resource_retriever headers, but since
+  # Lyrical rviz_rendering does not export resource_retriever anymore
+  resource_retriever
+  std_msgs
+  mesh_msgs
+  tf2_ros
+  pluginlib
+  message_filters
+)
+
 find_package(ament_cmake REQUIRED)
-find_package(rclcpp REQUIRED)
-find_package(rmw REQUIRED)
-find_package(rviz_common REQUIRED)
-find_package(rviz_rendering REQUIRED)
+foreach(dep IN ITEMS ${DEPENDENCIES})
+  find_package(${dep} REQUIRED)
+endforeach()
 find_package(rviz_ogre_vendor REQUIRED)
-find_package(rviz_assimp_vendor REQUIRED)
-find_package(std_msgs REQUIRED)
-find_package(mesh_msgs REQUIRED)
-find_package(tf2_ros REQUIRED)
-find_package(pluginlib REQUIRED)
-find_package(message_filters REQUIRED)
-find_package(std_msgs REQUIRED)
 
-find_package(HDF5 REQUIRED COMPONENTS C CXX HL)
-# find_package(assimp REQUIRED)
+# rviz_assimp_vendor only wraps the system assimp and was removed after Jazzy
+find_package(assimp REQUIRED)
 
-# include_directories(${ASSIMP_INCLUDE_DIRS})
-
-# lvr2 includes HighFive that we need here
-# - it was compiling before because globale lvr2 header were accessible
+# lvr2 brings HighFive and HDF5 (used by MapDisplay via lvr2's HDF5 IO)
 find_package(lvr2 REQUIRED)
 
-## This setting causes Qt's "MOC" generation to happen automatically.
-# set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTOMOC ON)
-find_package(Qt5 COMPONENTS Core Widgets)
-# add_definitions(-DQT_NO_KEYWORDS)
+# Use the same Qt major version as rviz_common: Qt5 up to Jazzy, Qt6 since Lyrical.
+# rviz_common's exported dependencies have already found it at this point.
+if(TARGET Qt6::Widgets)
+  set(RVIZ_MESH_TOOLS_PLUGINS_QT_VERSION 6)
+else()
+  set(RVIZ_MESH_TOOLS_PLUGINS_QT_VERSION 5)
+endif()
+find_package(Qt${RVIZ_MESH_TOOLS_PLUGINS_QT_VERSION} REQUIRED COMPONENTS Core Widgets)
+message(STATUS "rviz_mesh_tools_plugins: using Qt${RVIZ_MESH_TOOLS_PLUGINS_QT_VERSION}")
 
-include_directories(
-  include
-  ${HDF5_INCLUDE_DIRS}
-)
+set(CMAKE_AUTOMOC ON)
 
 set(SOURCE_FILES
   src/ClusterLabelDisplay.cpp
@@ -85,67 +93,49 @@ set(MOC_HEADER_FILES
 )
 
 add_library(${PROJECT_NAME} SHARED
-  ${SOURCE_FILES} 
+  ${SOURCE_FILES}
   ${MOC_HEADER_FILES}
 )
+add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
+# Headers are installed to include/${PROJECT_NAME} (see install(DIRECTORY ...) below)
 target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include/${PROJECT_NAME}>
-  ${Qt5Widgets_INCLUDE_DIRS}
 )
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
   lvr2::lvr2
+  ${ament_index_cpp_TARGETS}
+  ${geometry_msgs_TARGETS}
+  ${sensor_msgs_TARGETS}
   rviz_ogre_vendor::OgreMain
   rviz_ogre_vendor::OgreOverlay
+  Qt${RVIZ_MESH_TOOLS_PLUGINS_QT_VERSION}::Core
+  Qt${RVIZ_MESH_TOOLS_PLUGINS_QT_VERSION}::Widgets
+  ${rclcpp_TARGETS}
+  ${rmw_TARGETS}
+  ${rviz_common_TARGETS}
+  ${rviz_rendering_TARGETS}
+  ${resource_retriever_TARGETS}
+  ${std_msgs_TARGETS}
+  ${mesh_msgs_TARGETS}
+  ${tf2_ros_TARGETS}
+  ${pluginlib_TARGETS}
+  ${message_filters_TARGETS}
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
-  ${HDF5_LIBRARIES}
-  ${HDF5_HL_LIBRARIES}
+  assimp::assimp
 )
 
-target_compile_definitions(${PROJECT_NAME} PRIVATE "RVIZ_MESH_TOOLS_PLUGINS_BUILDING_LIBRARY")#
+target_compile_definitions(${PROJECT_NAME} PRIVATE "RVIZ_MESH_TOOLS_PLUGINS_BUILDING_LIBRARY")
 
 pluginlib_export_plugin_description_file(rviz_common plugins_description.xml)
 
-ament_target_dependencies(${PROJECT_NAME}
-  PUBLIC
-  rclcpp
-  rmw
-  rviz_common
-  rviz_rendering
-  rviz_assimp_vendor
-  std_msgs
-  mesh_msgs
-  tf2_ros
-  message_filters
-  std_msgs
-)
-
-# Export old-style CMake variables
-ament_export_include_directories("include/${PROJECT_NAME}")
-
-# Export modern CMake targets
-ament_export_targets(${PROJECT_NAME} HAS_LIBRARY_TARGET)
-
-ament_export_dependencies(
-  rclcpp
-  rmw
-  rviz_common
-  rviz_rendering
-  rviz_assimp_vendor
-  std_msgs
-  mesh_msgs
-  tf2_ros
-  message_filters
-  std_msgs
-)
-
 install(
   TARGETS ${PROJECT_NAME}
-  EXPORT ${PROJECT_NAME}
+  EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
@@ -159,6 +149,11 @@ install(
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/icons"
   DESTINATION share/${PROJECT_NAME})
 
+ament_export_include_directories("include/${PROJECT_NAME}")
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
+ament_export_dependencies(${DEPENDENCIES} rviz_ogre_vendor lvr2)
+
+# Configured with the Qt major version chosen above
 ament_package(
-  CONFIG_EXTRAS "rviz_mesh_tools_plugins-extras.cmake"
+  CONFIG_EXTRAS "rviz_mesh_tools_plugins-extras.cmake.in"
 )

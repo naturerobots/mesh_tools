@@ -46,7 +46,7 @@
 #ifndef MESH_MSGS_TRANSFORM__TRANSFORMS_H_
 #define MESH_MSGS_TRANSFORM__TRANSFORMS_H_
 
-#include <tf2_ros/buffer.h>
+#include <tf2_ros/buffer.hpp>
 #include <mesh_msgs/msg/mesh_geometry_stamped.hpp>
 
 namespace mesh_msgs_transform

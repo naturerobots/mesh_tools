@@ -236,10 +236,8 @@ void MapDisplay::update(float wall_dt, float ros_dt)
   {
     m_meshDisplay->update(wall_dt, ros_dt);
   }
-  if (m_clusterLabelDisplay)
-  {
-    m_clusterLabelDisplay->update(wall_dt, ros_dt);
-  }
+  // m_clusterLabelDisplay does not override update(), and rviz_common::Display::update()
+  // is a no-op (deprecated float version since Lyrical), so there is nothing to pass down.
 }
 
 void MapDisplay::onEnable()

@@ -21,14 +21,18 @@
   
   <buildtool_depend>ament_cmake</buildtool_depend>
   
-  <build_depend>qtbase5-dev</build_depend>
   <build_depend>rviz_ogre_vendor</build_depend>
 
   <depend>rclcpp</depend>
+  <depend>rmw</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
   <depend>lvr2</depend>
   <depend>rviz_common</depend>
   <depend>rviz_rendering</depend>
-  <depend>rviz_assimp_vendor</depend>
+  <depend>resource_retriever</depend>
+  <depend>assimp-dev</depend>
   <depend>std_msgs</depend>
   <depend>mesh_msgs</depend>
   <depend>tf2_ros</depend>
@@ -38,9 +42,20 @@
   <depend>opencl-headers</depend>
   <depend>freeimage</depend>
   
-  <exec_depend>libqt5-core</exec_depend>
-  <exec_depend>libqt5-gui</exec_depend>
-  <exec_depend>libqt5-widgets</exec_depend>
+
+  <!-- From humble, we cannot resolve the version-less keys -->
+  <build_depend condition="$ROS_DISTRO == humble">qtbase5-dev</build_depend>
+  <build_export_depend condition="$ROS_DISTRO == humble">qtbase5-dev</build_export_depend>
+  <exec_depend condition="$ROS_DISTRO == humble">libqt5-widgets</exec_depend>
+  <exec_depend condition="$ROS_DISTRO == humble">libqt5-gui</exec_depend>
+  <exec_depend condition="$ROS_DISTRO == humble">libqt5-core</exec_depend>
+
+  <!-- From > humble, we can use the generic versions -->
+  <build_depend condition="$ROS_DISTRO != humble">qt-base-dev</build_depend>
+  <build_export_depend condition="$ROS_DISTRO != humble">qt-base-dev</build_export_depend>
+  <exec_depend condition="$ROS_DISTRO != humble">libqtwidgets</exec_depend>
+  <exec_depend condition="$ROS_DISTRO != humble">libqtgui</exec_depend>
+  <exec_depend condition="$ROS_DISTRO != humble">libqtcore</exec_depend>
   <exec_depend>rviz_ogre_vendor</exec_depend>
 
   <export>
