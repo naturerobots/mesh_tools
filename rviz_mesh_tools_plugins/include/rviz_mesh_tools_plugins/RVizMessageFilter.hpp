@@ -1,7 +1,7 @@
 #ifndef RVIZ_MESH_TOOLS_PLUGINS_RVIZ_MESSAGE_FILTER_HPP
 #define RVIZ_MESH_TOOLS_PLUGINS_RVIZ_MESSAGE_FILTER_HPP
 
-#include <tf2_ros/message_filter.h>
+#include <tf2_ros/message_filter.hpp>
 #include <rviz_common/transformation/frame_transformer.hpp>
 
 namespace tf2_ros

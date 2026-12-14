@@ -36,11 +36,11 @@
 #
 #
 #
-#  rviz_mesh_tools_plugins-extras.cmake
+#  rviz_mesh_tools_plugins-extras.cmake.in
 #
 #
 #  authors:
 #
-#    Alexander Mock <amock@uos.de>
+#    Alexander Mock <alexander.mock@naturerobots.com>
 #
-find_package(Qt5 REQUIRED QUIET COMPONENTS Widgets)
+find_package(Qt@RVIZ_MESH_TOOLS_PLUGINS_QT_VERSION@ REQUIRED QUIET COMPONENTS Core Widgets)

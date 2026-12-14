@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.16)
 project(mesh_msgs_transform)
 
 # Default to C++17
@@ -10,60 +10,47 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+set(DEPENDENCIES
+  rclcpp
+  mesh_msgs
+  tf2
+  tf2_ros
+  geometry_msgs
+)
+
 find_package(ament_cmake REQUIRED)
-find_package(rclcpp REQUIRED)
-find_package(mesh_msgs REQUIRED)
-find_package(tf2 REQUIRED)
-find_package(tf2_ros REQUIRED)
-find_package(geometry_msgs REQUIRED)
+foreach(dep IN ITEMS ${DEPENDENCIES})
+  find_package(${dep} REQUIRED)
+endforeach()
 find_package(Eigen3 REQUIRED)
 
-include_directories(
-    include
-    ${EIGEN3_INCLUDE_DIRS}
-)
-
 add_library(${PROJECT_NAME}
-    src/transforms.cpp
+  src/transforms.cpp
 )
+add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
+# Headers are installed to include/${PROJECT_NAME} (see install(DIRECTORY ...) below)
 target_include_directories(${PROJECT_NAME} PUBLIC
-  "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-  "$<INSTALL_INTERFACE:include>"
-  ${EIGEN3_INCLUDE_DIRS}
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include/${PROJECT_NAME}>
 )
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
+  ${rclcpp_TARGETS}
+  ${mesh_msgs_TARGETS}
+  ${tf2_TARGETS}
+  ${tf2_ros_TARGETS}
+  ${geometry_msgs_TARGETS}
+)
+target_link_libraries(${PROJECT_NAME} PRIVATE
   Eigen3::Eigen
 )
 
-target_compile_definitions(${PROJECT_NAME} PRIVATE "MESH_MSGS_TRANSFORM_BUILDING_LIBRARY")#
-
-ament_target_dependencies(${PROJECT_NAME} PUBLIC
-  rclcpp
-  mesh_msgs
-  tf2
-  tf2_ros
-  geometry_msgs
-)
-
-# Export old-style CMake variables
-ament_export_include_directories("include/${PROJECT_NAME}")
-
-# Export modern CMake targets
-ament_export_targets(${PROJECT_NAME} HAS_LIBRARY_TARGET)
-
-ament_export_dependencies(
-  rclcpp
-  mesh_msgs
-  tf2
-  tf2_ros
-  geometry_msgs
-)
+target_compile_definitions(${PROJECT_NAME} PRIVATE "MESH_MSGS_TRANSFORM_BUILDING_LIBRARY")
 
 install(
   TARGETS ${PROJECT_NAME}
-  EXPORT ${PROJECT_NAME}
+  EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
@@ -73,5 +60,9 @@ install(
   DIRECTORY include/
   DESTINATION include/${PROJECT_NAME}
 )
+
+ament_export_include_directories("include/${PROJECT_NAME}")
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
+ament_export_dependencies(${DEPENDENCIES})
 
 ament_package()

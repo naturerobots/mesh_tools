@@ -80,10 +80,11 @@
 
 
 #ifndef Q_MOC_RUN
-#include <message_filters/subscriber.h>
-#include <message_filters/time_synchronizer.h>
-#include <message_filters/cache.h>
+#include <message_filters/subscriber.hpp>
+#include <message_filters/time_synchronizer.hpp>
+#include <message_filters/cache.hpp>
 
+#include <rviz_mesh_tools_plugins/MessageFiltersCompat.hpp>
 #include <rviz_mesh_tools_plugins/RVizMessageFilter.hpp>
 #include <rviz_mesh_tools_plugins/ThreadSafeQueue.hpp>
 

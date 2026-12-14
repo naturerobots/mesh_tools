@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.16)
 project(mesh_msgs_conversions)
 
 # Default to C++17
@@ -17,41 +17,36 @@ if (NOT EXISTS ${CMAKE_BINARY_DIR}/CMakeCache.txt)
   endif()
 endif()
 
-find_package(ament_cmake REQUIRED)
-find_package(rclcpp REQUIRED)
-find_package(mesh_msgs REQUIRED)
-find_package(sensor_msgs REQUIRED)
-
-find_package(lvr2 REQUIRED)
-find_package(OpenCV REQUIRED)
-find_package(MPI REQUIRED)
-find_package(PkgConfig REQUIRED)
-
-add_definitions(${OpenCV_DEFINITIONS})
-
-# enable openmp support
-#set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fopenmp")
-include_directories(
-  include
-  ${OpenCV_INCLUDE_DIRS}
+set(DEPENDENCIES
+  rclcpp
+  mesh_msgs
+  sensor_msgs
+  std_msgs
+  lvr2
 )
+
+find_package(ament_cmake REQUIRED)
+foreach(dep IN ITEMS ${DEPENDENCIES})
+  find_package(${dep} REQUIRED)
+endforeach()
 
 add_library(${PROJECT_NAME}
   src/conversions.cpp
 )
+add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
 target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:include>)
+  $<INSTALL_INTERFACE:include>
+)
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
   lvr2::lvr2
-  ${OpenCV_LIBRARIES}
-  rclcpp::rclcpp
+  ${rclcpp_TARGETS}
   ${mesh_msgs_TARGETS}
   ${sensor_msgs_TARGETS}
+  ${std_msgs_TARGETS}
 )
-
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE "MESH_MSGS_CONVERSIONS_BUILDING_DLL")
 
@@ -67,16 +62,8 @@ install(
   DESTINATION include
 )
 
-ament_export_include_directories("include/${PROJECT_NAME}")
-ament_export_libraries(${PROJECT_NAME})
-
-# Export modern CMake targets
-ament_export_targets(export_${PROJECT_NAME})
-
-ament_export_dependencies(
-  rclcpp
-  mesh_msgs
-  sensor_msgs
-)
+ament_export_include_directories(include)
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
+ament_export_dependencies(${DEPENDENCIES})
 
 ament_package()
